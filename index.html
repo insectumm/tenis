@@ -127,6 +127,9 @@
     .set-msg { font-size: 0.74rem; color: #f87171; margin-top: 4px; min-height: 0; }
     .s-live { background: var(--card-inner); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin: 6px 0 12px; font-size: 0.88rem; font-weight: 700; color: #fff; text-align: center; }
     .s-live.muted { color: var(--text-muted); font-weight: 600; }
+    .team-head { font-size: 0.78rem; font-weight: 800; color: var(--primary); margin: 8px 0 2px; text-transform: uppercase; letter-spacing: .03em; }
+    .set-grid .nm.team { white-space: normal; font-size: 0.74rem; line-height: 1.15; overflow-wrap: anywhere; }
+    .h2h-pairs select { min-width: 0; font-size: 0.78rem; padding: 11px 6px; }
     .s-note { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
     #s-save:disabled { opacity: 0.45; cursor: not-allowed; }
 
@@ -191,6 +194,7 @@
     <button class="tab-btn active" onclick="switchTab('tab-matches', this)">Turnuva</button>
     <button class="tab-btn" onclick="switchTab('tab-standings', this)">Puan Durumu</button>
     <button class="tab-btn" onclick="switchTab('tab-singles', this)">Tekli</button>
+    <button class="tab-btn" onclick="switchTab('tab-doubles', this)">Çiftli</button>
     <button class="tab-btn" onclick="switchTab('tab-history', this)">Geçmiş</button>
   </nav>
   </div>
@@ -374,6 +378,93 @@
       </div>
     </div>
 
+    <!-- SEKME 5: ÇİFTLİ -->
+    <div id="tab-doubles" style="display: none;">
+      <div class="card">
+        <div class="card-title"><span>Yeni Çiftli Maç</span></div>
+        <div class="team-head">1. Takım</div>
+        <div class="input-grid">
+          <div><label for="d-a1">1. Oyuncu</label><input type="text" id="d-a1" list="d-names" placeholder="İsim" maxlength="20" autocomplete="off" oninput="dUpdate()"></div>
+          <div><label for="d-a2">2. Oyuncu</label><input type="text" id="d-a2" list="d-names" placeholder="İsim" maxlength="20" autocomplete="off" oninput="dUpdate()"></div>
+        </div>
+        <div class="team-head">2. Takım</div>
+        <div class="input-grid">
+          <div><label for="d-b1">1. Oyuncu</label><input type="text" id="d-b1" list="d-names" placeholder="İsim" maxlength="20" autocomplete="off" oninput="dUpdate()"></div>
+          <div><label for="d-b2">2. Oyuncu</label><input type="text" id="d-b2" list="d-names" placeholder="İsim" maxlength="20" autocomplete="off" oninput="dUpdate()"></div>
+        </div>
+        <datalist id="d-names"></datalist>
+        <div class="input-grid">
+          <div><label for="d-date">Tarih</label><input type="date" id="d-date" onchange="onDoubleDate()"></div>
+          <div><label>Maç formatı</label>
+            <div class="chip-row" id="d-format">
+              <button class="chip" data-bo="1" onclick="dSetFormat(1)">1 Set</button>
+              <button class="chip" data-bo="3" onclick="dSetFormat(3)">3 Set</button>
+              <button class="chip" data-bo="5" onclick="dSetFormat(5)">5 Set</button>
+            </div>
+          </div>
+        </div>
+        <div class="detail-sub" style="margin-bottom:10px">Seti çoğunluğu alan takım kazanır. 6-6'da tie-break: 7'ye, 2 farkla; en fazla 10-9 veya 10-8 ile biter.</div>
+        <div id="d-head"></div>
+        <div id="d-sets"></div>
+        <div id="d-live" class="s-live"></div>
+        <div style="display:flex; gap:8px">
+          <button class="btn btn-primary" id="d-save" onclick="saveDouble()">Maçı Kaydet</button>
+          <button class="btn btn-outline" style="width:auto; padding:12px 16px" onclick="clearDoubleForm()">Temizle</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span id="d-day-title">Günün Skoru</span></div>
+        <div id="d-day"></div>
+      </div>
+
+      <div class="chips" id="d-period-chips" style="margin-top:4px">
+        <span class="chips-label">Dönem:</span>
+        <button class="chip" data-dperiod="all" onclick="setDoublePeriod('all')">Tümü</button>
+        <button class="chip" data-dperiod="year" onclick="setDoublePeriod('year')">Bu yıl</button>
+        <button class="chip" data-dperiod="month" onclick="setDoublePeriod('month')">Bu ay</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span id="d-standings-title">Çiftli Puan Durumu</span></div>
+        <div class="chips" id="d-sort-chips">
+          <span class="chips-label">Sırala:</span>
+          <button class="chip" data-dsort="wins" onclick="setDoubleSort('wins')">Galibiyet</button>
+          <button class="chip" data-dsort="rate" onclick="setDoubleSort('rate')">Galibiyet oranı</button>
+        </div>
+        <div class="table-scroll" id="d-standings"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span id="d-pairs-title">İkili Puan Durumu</span></div>
+        <div class="table-scroll" id="d-pairs"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>İkili Karşılaşma</span></div>
+        <div id="d-h2h"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span id="d-stats-title">Genel İstatistikler</span></div>
+        <div id="d-stats"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Maç Geçmişi</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
+            <button class="btn btn-outline btn-sm" onclick="exportDoubles()">Dışa Aktar</button>
+            <button class="btn btn-outline btn-sm" onclick="document.getElementById('d-import-file').click()">İçe Aktar</button>
+            <input type="file" id="d-import-file" accept=".json,application/json" style="display:none" onchange="importDoubles(this)">
+            <button class="btn btn-danger btn-sm" onclick="clearDoubles()">Tümünü Sil</button>
+          </div>
+        </div>
+        <div id="d-hist-filters"></div>
+        <div id="d-history"></div>
+      </div>
+    </div>
+
     <!-- SEKME 3: GEÇMİŞ SEANSLAR -->
     <div id="tab-history" style="display: none;">
       <div class="card">
@@ -461,12 +552,12 @@
       }
     }
 
-    const TAB_ORDER = ['tab-matches', 'tab-standings', 'tab-singles', 'tab-history'];
+    const TAB_ORDER = ['tab-matches', 'tab-standings', 'tab-singles', 'tab-doubles', 'tab-history'];
     function switchTab(tabId, el, dir) {
       const prevIdx = TAB_ORDER.findIndex(id => document.getElementById(id).style.display !== 'none');
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       if(el) el.classList.add('active');
-      ['tab-matches', 'tab-standings', 'tab-history', 'tab-singles'].forEach(id => {
+      ['tab-matches', 'tab-standings', 'tab-history', 'tab-singles', 'tab-doubles'].forEach(id => {
         document.getElementById(id).style.display = (id === tabId) ? 'block' : 'none';
       });
       if(tabId === 'tab-standings') {
@@ -477,6 +568,7 @@
       }
       if(tabId === 'tab-history') renderHistory();
       if(tabId === 'tab-singles') renderSingles();
+      if(tabId === 'tab-doubles') renderDoubles();
       const newIdx = TAB_ORDER.indexOf(tabId);
       if (prevIdx !== newIdx) window.scrollTo({ top: 0 });
       if (prevIdx !== newIdx && prevIdx > -1 && document.getElementById(tabId).animate && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
@@ -1210,7 +1302,7 @@
         avgLine + dots + '</svg>';
     }
 
-    // ---------- Oyuncu profili (Seans + Tekli) ----------
+    // ---------- Oyuncu profili (Turnuva + Tekli + Çiftli) ----------
     let profName = null, profView = 'session', profAllSessions = false, modalPushed = false;
     window.addEventListener('popstate', () => {
       // geri hareketi: açık profil varsa sadece onu kapat
@@ -1238,7 +1330,7 @@
     function toggleProfSessions() { profAllSessions = !profAllSessions; renderProfile(); }
 
     function renderProfile() {
-      const body = profView === 'single' ? singleProfileHTML(profName) : sessionProfileHTML(profName);
+      const body = profView === 'single' ? singleProfileHTML(profName) : profView === 'double' ? doublesProfileHTML(profName) : sessionProfileHTML(profName);
       document.getElementById('player-modal-body').innerHTML = `
         <div class="detail-head">
           <h3>${BALL} ${esc(profName)}</h3>
@@ -1247,6 +1339,7 @@
         <div class="chip-row" style="margin:8px 0 12px">
           <button class="chip ${profView === 'session' ? 'active' : ''}" onclick="setProfileView('session')">Turnuva</button>
           <button class="chip ${profView === 'single' ? 'active' : ''}" onclick="setProfileView('single')">Tekli</button>
+          <button class="chip ${profView === 'double' ? 'active' : ''}" onclick="setProfileView('double')">Çiftli</button>
         </div>` + body;
     }
 
@@ -2231,6 +2324,622 @@
     }
 
     function onSingleDate() { sUpdate(); renderSingleDay(); }
+
+
+    // ---------- ÇİFTLİ (2'ye 2, set usulü maçlar) ----------
+    const D_KEY = 'tennis_doubles';
+    const D_LAST = 'tennis_doubles_last';
+    const D_DRAFT = 'tennis_doubles_draft';
+    let dBestOf = 3;
+    let dSets = Array.from({ length: 5 }, () => ({ a: '', b: '', ta: '', tb: '' }));
+    let dH2HA = null, dH2HB = null;
+    let dReady = false;
+    let dHistF = { player: '', month: '', limit: PAGE };
+    const trSort = (a, b) => a.localeCompare(b, 'tr');
+
+    function getDoubles() {
+      try { const x = JSON.parse(localStorage.getItem(D_KEY) || '[]'); return Array.isArray(x) ? x : []; } catch (e) { return []; }
+    }
+    function saveDoublesList(arr) { localStorage.setItem(D_KEY, JSON.stringify(arr)); }
+
+    // Takım anahtarı: oyuncu sırasından bağımsız ("Ali & Veli" = "Veli & Ali")
+    const dTeamKey = t => [...t].sort(trSort).join(' & ');
+    const dTeamLabel = t => t.join(' & ');
+
+    // Kayıtlı çiftli maçı temizleyip doğrular (içe aktarma ve okuma için)
+    function dNormalize(x) {
+      if (!x || typeof x !== 'object' || x.id === undefined || !Array.isArray(x.t1) || !Array.isArray(x.t2) || !Array.isArray(x.sets)) return null;
+      if (x.t1.length !== 2 || x.t2.length !== 2) return null;
+      const names = [...x.t1, ...x.t2];
+      if (names.some(n => typeof n !== 'string' || !n.trim())) return null;
+      if (new Set(names.map(n => n.trim().toLowerCase())).size !== 4) return null;
+      const sets = x.sets.map(s => {
+        const a = Number(s && s.a), b = Number(s && s.b);
+        if (!Number.isInteger(a) || !Number.isInteger(b) || a < 0 || b < 0 || a === b) return null;
+        let tb = null;
+        if (s.tb && Array.isArray(s.tb) && s.tb.length === 2 && s.tb.every(n => Number.isInteger(Number(n)) && Number(n) >= 0)) tb = [Number(s.tb[0]), Number(s.tb[1])];
+        return { a, b, tb };
+      });
+      if (!sets.length || sets.some(s => !s)) return null;
+      let setsA = 0, setsB = 0, gamesA = 0, gamesB = 0;
+      sets.forEach(s => { if (s.a > s.b) setsA++; else setsB++; gamesA += s.a; gamesB += s.b; });
+      if (setsA === setsB) return null;
+      return { id: Number(x.id), date: String(x.date || ''), t1: x.t1.map(n => n.trim()), t2: x.t2.map(n => n.trim()), bestOf: Number(x.bestOf) || sets.length,
+        sets, setsA, setsB, gamesA, gamesB, winner: setsA > setsB ? 1 : 2 };
+    }
+    function dSorted() {
+      return getDoubles().map(dNormalize).filter(Boolean)
+        .sort((a, b) => String(a.date).localeCompare(String(b.date)) || (a.id - b.id));
+    }
+    const dSig = m => [m.date, dTeamKey(m.t1), dTeamKey(m.t2), m.sets.map(s => s.a + '-' + s.b).join(',')].join('#');
+
+    let dPeriod = (() => { try { const v = localStorage.getItem('tennis_doubles_period'); return PERIOD_LABEL[v] ? v : 'all'; } catch (e) { return 'all'; } })();
+    function setDoublePeriod(v) {
+      dPeriod = v;
+      try { localStorage.setItem('tennis_doubles_period', v); } catch (e) {}
+      renderDoubleAll();
+    }
+    function dFiltered() {
+      const all = dSorted();
+      if (dPeriod === 'all') return all;
+      const t = todayLocal();
+      const prefix = dPeriod === 'year' ? t.slice(0, 4) : t.slice(0, 7);
+      return all.filter(m => String(m.date || '').startsWith(prefix));
+    }
+    const dEmptyHTML = () => `<p style="color:var(--text-muted); font-size:0.85rem">${dPeriod === 'all' ? 'Henüz kayıtlı çiftli maç yok.' : 'Bu dönemde kayıtlı çiftli maç yok.'}</p>`;
+    function syncDoubleTitles() {
+      const suffix = dPeriod === 'all' ? '' : ' · ' + PERIOD_LABEL[dPeriod];
+      sEl('d-standings-title').innerText = 'Çiftli Puan Durumu' + suffix;
+      sEl('d-pairs-title').innerText = 'İkili Puan Durumu' + suffix;
+      sEl('d-stats-title').innerText = 'Genel İstatistikler' + suffix;
+      document.querySelectorAll('#d-period-chips .chip').forEach(c => c.classList.toggle('active', c.dataset.dperiod === dPeriod));
+    }
+
+    // Oyuncunun tarafı: 1, 2 ya da 0 (oynamadı)
+    const dSide = (m, name) => m.t1.includes(name) ? 1 : m.t2.includes(name) ? 2 : 0;
+    // m'yi oyuncunun gözünden döndürür (partner, rakipler)
+    function dOrientP(m, name) {
+      const side = dSide(m, name), f = side === 2;
+      return { date: m.date, id: m.id, m, side, flip: f,
+        mate: (f ? m.t2 : m.t1).find(n => n !== name), opps: f ? m.t1 : m.t2,
+        sa: f ? m.setsB : m.setsA, sb: f ? m.setsA : m.setsB, ga: f ? m.gamesB : m.gamesA, gb: f ? m.gamesA : m.gamesB,
+        win: m.winner === side };
+    }
+    // m'yi bir ikilinin (takım anahtarı) gözünden döndürür
+    function dOrientT(m, key) {
+      const f = dTeamKey(m.t1) !== key;
+      return { date: m.date, id: m.id, m, flip: f, opp: f ? m.t1 : m.t2,
+        sa: f ? m.setsB : m.setsA, sb: f ? m.setsA : m.setsB, ga: f ? m.gamesB : m.gamesA, gb: f ? m.gamesA : m.gamesB,
+        win: m.winner === (f ? 2 : 1) };
+    }
+
+    // ----- Form -----
+    function dKnownNames() {
+      const set = new Set(sKnownNames());
+      dSorted().forEach(m => [...m.t1, ...m.t2].forEach(n => set.add(n)));
+      return [...set].sort(trSort);
+    }
+    function dCanonName(raw) {
+      const t = raw.trim();
+      const hit = dKnownNames().find(n => n.toLowerCase() === t.toLowerCase());
+      return hit || t;
+    }
+
+    function dRenderSetRows() {
+      sEl('d-sets').innerHTML = Array.from({ length: dBestOf }, (_, i) => `
+        <div class="set-row" id="drow-${i}">
+          <div class="set-grid">
+            <div class="set-label">${i + 1}. Set</div>
+            <input type="text" inputmode="numeric" maxlength="2" id="dg1-${i}" aria-label="${i + 1}. set, 1. takımın oyun sayısı" value="${esc(dSets[i].a)}" oninput="dInput(${i},'a',this)">
+            <input type="text" inputmode="numeric" maxlength="2" id="dg2-${i}" aria-label="${i + 1}. set, 2. takımın oyun sayısı" value="${esc(dSets[i].b)}" oninput="dInput(${i},'b',this)">
+          </div>
+          <div class="set-grid tb-line" id="dtrow-${i}" style="display:none; margin-top:6px">
+            <div class="set-label">Tie-break</div>
+            <input type="text" inputmode="numeric" maxlength="2" id="dt1-${i}" placeholder="puan" aria-label="${i + 1}. set tie-break, 1. takım" value="${esc(dSets[i].ta)}" oninput="dInput(${i},'ta',this)">
+            <input type="text" inputmode="numeric" maxlength="2" id="dt2-${i}" placeholder="puan" aria-label="${i + 1}. set tie-break, 2. takım" value="${esc(dSets[i].tb)}" oninput="dInput(${i},'tb',this)">
+          </div>
+          <div class="set-msg" id="dmsg-${i}"></div>
+        </div>`).join('');
+    }
+    function dInput(i, key, el) {
+      const v = el.value.replace(/[^0-9]/g, '').slice(0, 2);
+      if (v !== el.value) el.value = v;
+      dSets[i][key] = v;
+      dUpdate();
+    }
+    function dSetFormat(n) {
+      dBestOf = n;
+      dRenderSetRows();
+      dUpdate();
+    }
+
+    function dEvaluate() {
+      const need = (dBestOf + 1) / 2;
+      let wa = 0, wb = 0, ga = 0, gb = 0, decided = false, progress = true, anyInput = false;
+      const rows = [], sets = [];
+      for (let i = 0; i < dBestOf; i++) {
+        if (!progress) { rows.push({ show: false, tb: false, msg: '' }); continue; }
+        const s = dSets[i], row = { show: true, tb: false, msg: '' };
+        rows.push(row);
+        const a = sNum(s.a), b = sNum(s.b);
+        if (a !== null || b !== null) anyInput = true;
+        if (a === null || b === null) { progress = false; continue; }
+        if (!validSetScore(a, b)) {
+          row.msg = 'Geçersiz set skoru (6-0 ... 6-4, 7-5 veya 7-6 olmalı).';
+          progress = false; continue;
+        }
+        let tb = null;
+        if (isTBSet({ a, b })) {
+          row.tb = true;
+          const ta = sNum(s.ta), tbv = sNum(s.tb);
+          if (ta !== null || tbv !== null) {
+            if (ta === null || tbv === null) { row.msg = 'Tie-break puanını iki takım için de girin ya da boş bırakın.'; progress = false; continue; }
+            const aWon = a > b;
+            const w = aWon ? ta : tbv, l = aWon ? tbv : ta;
+            if (!validTB(w, l)) { row.msg = 'Geçersiz tie-break (7\'ye, 2 farkla; en fazla 10-8 veya 10-9).'; progress = false; continue; }
+            tb = [ta, tbv];
+          }
+        }
+        sets.push({ a, b, tb });
+        ga += a; gb += b;
+        if (a > b) wa++; else wb++;
+        if (wa === need || wb === need) { decided = true; progress = false; }
+      }
+      return { complete: decided, wa, wb, ga, gb, sets, rows, anyInput };
+    }
+
+    function dNames() {
+      const v = id => sEl(id).value.trim();
+      const a1 = v('d-a1'), a2 = v('d-a2'), b1 = v('d-b1'), b2 = v('d-b2');
+      const all = [a1, a2, b1, b2];
+      let err = '';
+      if (all.some(n => !n)) err = 'Dört oyuncunun adını girin.';
+      else if (new Set(all.map(n => n.toLowerCase())).size !== 4) err = 'Dört oyuncu da farklı olmalı.';
+      return { a1, a2, b1, b2, err };
+    }
+    const dTeamText = (x, y, fallback) => (x && y) ? `${x} & ${y}` : (x || y || fallback);
+
+    function dUpdate() {
+      const ev = dEvaluate();
+      const { a1, a2, b1, b2, err } = dNames();
+      const d1 = dTeamText(a1, a2, '1. Takım'), d2 = dTeamText(b1, b2, '2. Takım');
+      sEl('d-head').innerHTML = `<div class="set-grid" style="margin-bottom:6px"><div></div><div class="nm team">${esc(d1)}</div><div class="nm team">${esc(d2)}</div></div>`;
+      for (let i = 0; i < dBestOf; i++) {
+        const r = ev.rows[i];
+        sEl('drow-' + i).style.display = r.show ? '' : 'none';
+        sEl('dtrow-' + i).style.display = (r.show && r.tb) ? '' : 'none';
+        sEl('dmsg-' + i).innerText = r.msg;
+      }
+      const live = sEl('d-live');
+      if (!ev.anyInput) {
+        live.className = 's-live muted';
+        live.innerText = 'Set skorlarını girin';
+      } else {
+        live.className = 's-live';
+        let t = `${esc(d1)} ${ev.wa} - ${ev.wb} ${esc(d2)} · oyun ${ev.ga}-${ev.gb}`;
+        if (ev.complete) t += ` · Kazanan: <b style="color:var(--primary)">${esc(ev.wa > ev.wb ? d1 : d2)}</b>`;
+        live.innerHTML = t;
+      }
+      const btn = sEl('d-save');
+      btn.disabled = !(ev.complete && !err);
+      btn.innerText = err && ev.complete ? err : 'Maçı Kaydet';
+      try {
+        localStorage.setItem(D_LAST, JSON.stringify({ a1, a2, b1, b2, bestOf: dBestOf }));
+        if (ev.anyInput) localStorage.setItem(D_DRAFT, JSON.stringify({ a1, a2, b1, b2, date: sEl('d-date').value, bestOf: dBestOf, sets: dSets, savedAt: Date.now() }));
+        else localStorage.removeItem(D_DRAFT);
+      } catch (e) {}
+      document.querySelectorAll('#d-format .chip').forEach(c => c.classList.toggle('active', Number(c.dataset.bo) === dBestOf));
+    }
+
+    function clearDoubleForm() {
+      dSets = Array.from({ length: 5 }, () => ({ a: '', b: '', ta: '', tb: '' }));
+      dRenderSetRows();
+      dUpdate();
+    }
+
+    function saveDouble() {
+      const ev = dEvaluate();
+      const { a1, a2, b1, b2, err } = dNames();
+      if (!ev.complete || err) return;
+      const t1 = [dCanonName(a1), dCanonName(a2)], t2 = [dCanonName(b1), dCanonName(b2)];
+      const list = getDoubles();
+      let id = Date.now();
+      while (list.some(x => x.id === id)) id++;
+      list.unshift({
+        id, date: sEl('d-date').value || todayLocal(), t1, t2, bestOf: dBestOf,
+        sets: ev.sets, setsA: ev.wa, setsB: ev.wb, gamesA: ev.ga, gamesB: ev.gb,
+        winner: ev.wa > ev.wb ? 1 : 2
+      });
+      saveDoublesList(list);
+      sEl('d-a1').value = t1[0]; sEl('d-a2').value = t1[1]; sEl('d-b1').value = t2[0]; sEl('d-b2').value = t2[1];
+      clearDoubleForm();
+      renderDoubleAll();
+      toast('Maç kaydedildi');
+    }
+
+    // ----- Günün skoru -----
+    function renderDoubleDay() {
+      const date = sEl('d-date').value || todayLocal();
+      sEl('d-day-title').innerText = `Günün Skoru · ${formatDate(date)}`;
+      const day = dSorted().filter(m => m.date === date);
+      const wrap = sEl('d-day');
+      if (!day.length) { wrap.innerHTML = '<p style="color:var(--text-muted); font-size:0.85rem">Bu tarihte kayıtlı çiftli maç yok.</p>'; return; }
+      const groups = {};
+      day.forEach(m => {
+        const k = [dTeamKey(m.t1), dTeamKey(m.t2)].sort(trSort).join('\u0000');
+        (groups[k] = groups[k] || { A: m.t1, B: m.t2, list: [] }).list.push(m);
+      });
+      wrap.innerHTML = Object.values(groups).map(g => {
+        const keyA = dTeamKey(g.A);
+        let mw = 0, ml = 0, sw = 0, sl = 0, gw = 0, gl = 0;
+        g.list.forEach(m => { const o = dOrientT(m, keyA); o.win ? mw++ : ml++; sw += o.sa; sl += o.sb; gw += o.ga; gl += o.gb; });
+        return `<div class="rec-row">
+          <div><div class="rec-label">${esc(dTeamLabel(g.A))} - ${esc(dTeamLabel(g.B))}</div>
+            <div class="rec-val">Set ${sw}-${sl} <span style="color:var(--text-muted); font-weight:600">· Oyun ${gw}-${gl}</span></div>
+            <div class="s-note">${g.list.length} maç: ${esc(dTeamLabel(g.A))} ${mw} - ${ml} ${esc(dTeamLabel(g.B))}</div></div>
+          <div class="rec-num">${sw}-${sl}</div>
+        </div>`;
+      }).join('');
+    }
+
+    // ----- Puan durumu (oyuncu bazlı ve ikili bazlı) -----
+    let dSort = (() => { try { return localStorage.getItem('tennis_doubles_sort') === 'rate' ? 'rate' : 'wins'; } catch (e) { return 'wins'; } })();
+    function setDoubleSort(v) {
+      dSort = v;
+      try { localStorage.setItem('tennis_doubles_sort', v); } catch (e) {}
+      renderDoubleAll();
+    }
+    // mode: 'player' (her oyuncu ayrı) | 'pair' (ikili bir takım sayılır)
+    function dStandings(list, mode) {
+      const st = {};
+      const g = n => st[n] = st[n] || { name: n, o: 0, w: 0, l: 0, sw: 0, sl: 0, gw: 0, gl: 0, tw: 0, tl: 0 };
+      list.forEach(m => {
+        const e1 = mode === 'pair' ? [dTeamKey(m.t1)] : m.t1, e2 = mode === 'pair' ? [dTeamKey(m.t2)] : m.t2;
+        let t1w = 0, t2w = 0;
+        m.sets.forEach(s => { if (isTBSet(s)) { if (s.a > s.b) t1w++; else t2w++; } });
+        e1.forEach(n => { const x = g(n); x.o++; m.winner === 1 ? x.w++ : x.l++; x.sw += m.setsA; x.sl += m.setsB; x.gw += m.gamesA; x.gl += m.gamesB; x.tw += t1w; x.tl += t2w; });
+        e2.forEach(n => { const x = g(n); x.o++; m.winner === 2 ? x.w++ : x.l++; x.sw += m.setsB; x.sl += m.setsA; x.gw += m.gamesB; x.gl += m.gamesA; x.tw += t2w; x.tl += t1w; });
+      });
+      const rate = x => x.o ? x.w / x.o : 0;
+      const byRate = dSort === 'rate';
+      return Object.values(st).sort((x, y) =>
+        (byRate ? rate(y) - rate(x) : 0) || y.w - x.w || (y.sw - y.sl) - (x.sw - x.sl) || (y.gw - y.gl) - (x.gw - x.gl) || trSort(x.name, y.name));
+    }
+    const dPct = x => '%' + Math.round((x.o ? x.w / x.o : 0) * 100);
+
+    function dTableHTML(rows, label, clickable) {
+      return `<table><thead><tr><th>#</th><th>${label}</th><th>O</th><th>G</th><th>M</th><th>Oran</th><th>Set</th><th>Oyun</th></tr></thead><tbody>` +
+        rows.map((r, i) => `<tr ${clickable ? `class="clickable" data-name="${esc(r.name)}" onclick="openProfile(this.dataset.name, 'double')"` : ''}><td class="rank-num">${i + 1}</td><td style="font-weight:700; color:#fff">${esc(r.name)}${clickable ? ' <span style="color:var(--text-muted); font-weight:400">›</span>' : ''}</td><td>${r.o}</td><td style="color:#4ade80; font-weight:800">${r.w}</td><td style="color:#f87171; font-weight:800">${r.l}</td><td style="font-weight:800; color:#fff">${dPct(r)}</td><td>${r.sw}-${r.sl}</td><td>${r.gw}-${r.gl}</td></tr>`).join('') +
+        '</tbody></table>';
+    }
+    function renderDoubleStandings() {
+      document.querySelectorAll('#d-sort-chips .chip').forEach(c => c.classList.toggle('active', c.dataset.dsort === dSort));
+      const all = dFiltered();
+      const rows = dStandings(all, 'player');
+      sEl('d-standings').innerHTML = rows.length ? dTableHTML(rows, 'Oyuncu', true) : dEmptyHTML();
+      const pairs = dStandings(all, 'pair');
+      sEl('d-pairs').innerHTML = pairs.length ? dTableHTML(pairs, 'İkili', false) : dEmptyHTML();
+    }
+
+    // ----- İkili karşılaşma (ikili - ikili) -----
+    function setDH2H(which, val) { if (which === 'A') dH2HA = val; else dH2HB = val; renderDoubleH2H(); }
+
+    function renderDoubleH2H() {
+      const wrap = sEl('d-h2h');
+      const all = dFiltered();
+      const names = dStandings(all, 'pair').map(x => x.name).sort(trSort);
+      if (names.length < 2) { wrap.innerHTML = '<p style="color:var(--text-muted); font-size:0.85rem">İki ikili için yeterli kayıtlı veri yok.</p>'; return; }
+      if (!names.includes(dH2HA)) dH2HA = names[0];
+      if (!names.includes(dH2HB) || dH2HB === dH2HA) dH2HB = names.find(n => n !== dH2HA);
+      const opts = sel => names.map(n => `<option value="${esc(n)}" ${n === sel ? 'selected' : ''}>${esc(n)}</option>`).join('');
+      const games = all.filter(m => { const a = dTeamKey(m.t1), b = dTeamKey(m.t2); return (a === dH2HA && b === dH2HB) || (a === dH2HB && b === dH2HA); });
+      let body;
+      if (!games.length) {
+        body = '<p style="color:var(--text-muted); font-size:0.85rem; margin-top:4px">Bu iki ikili arasında kayıtlı maç yok.</p>';
+      } else {
+        let wA = 0, wB = 0, sA = 0, sB = 0, gA = 0, gB = 0, tA = 0, tB = 0;
+        const rows = games.slice().reverse().map(m => {
+          const o = dOrientT(m, dH2HA);
+          o.win ? wA++ : wB++;
+          sA += o.sa; sB += o.sb; gA += o.ga; gB += o.gb;
+          m.sets.forEach(s => { if (isTBSet(s)) { const aw = o.flip ? s.b > s.a : s.a > s.b; aw ? tA++ : tB++; } });
+          return `<tr><td style="font-weight:700; color:#fff">${formatDate(m.date)}</td><td>${fmtSets(m, o.flip)}</td><td class="${o.win ? 'm-win' : 'm-loss'}">${o.sa}-${o.sb}</td></tr>`;
+        }).join('');
+        const tot = games.length;
+        const [cA, cB] = h2hColors(wA, wB);
+        body = `
+          <div class="h2h-score">
+            <div><div class="nm">${esc(dH2HA)}</div><div class="big" style="color:${cA}">${wA}</div></div>
+            <div><div class="nm" style="color:var(--text-muted)">Maç</div><div class="big" style="color:var(--text-muted); font-size:1.4rem">${tot}</div></div>
+            <div><div class="nm">${esc(dH2HB)}</div><div class="big" style="color:${cB}">${wB}</div></div>
+          </div>
+          <div class="h2h-bar">
+            <div style="width:${wA / tot * 100}%; background:${cA}"></div>
+            <div style="width:${wB / tot * 100}%; background:${cB}"></div>
+          </div>
+          <div class="detail-sub" style="text-align:center; margin-bottom:6px">Set ${sA}-${sB} · Oyun ${gA}-${gB}${(tA + tB) ? ` · Tie-break ${tA}-${tB}` : ''}</div>
+          <div class="table-scroll" style="max-height:260px; overflow-y:auto">
+            <table><thead><tr><th>Tarih</th><th>Skor</th><th>Set</th></tr></thead><tbody>${rows}</tbody></table>
+          </div>`;
+      }
+      wrap.innerHTML = `<div class="h2h-selects h2h-pairs">
+          <select onchange="setDH2H('A', this.value)" aria-label="1. ikili">${opts(dH2HA)}</select>
+          <span style="color:var(--primary); font-weight:800; font-size:0.8rem">VS</span>
+          <select onchange="setDH2H('B', this.value)" aria-label="2. ikili">${opts(dH2HB)}</select>
+        </div>${body}`;
+    }
+
+    // ----- Genel istatistik -----
+    function renderDoubleStats() {
+      const wrap = sEl('d-stats');
+      const all = dFiltered();
+      if (!all.length) { wrap.innerHTML = dEmptyHTML(); return; }
+      const st = dStandings(all, 'player'), pairs = dStandings(all, 'pair');
+      const totSets = all.reduce((n, m) => n + m.sets.length, 0);
+      const totGames = all.reduce((n, m) => n + m.gamesA + m.gamesB, 0);
+      const muted = t => `<span style="color:var(--text-muted); font-weight:600">${t}</span>`;
+      const lines = (arr, fn) => listMore(arr, fn);
+      const none = '<div class="rec-val" style="color:var(--text-muted); font-weight:600">Henüz yok</div>';
+
+      // Seriler (oyuncu bazlı; çiftlide beraberlik yok: yenilmezlik = galibiyet serisi)
+      const sk = streakCalc(all.map(m => ({ date: m.date, res: [
+        ...m.t1.map(n => [n, m.winner === 1 ? 'W' : 'L']), ...m.t2.map(n => [n, m.winner === 2 ? 'W' : 'L'])] })));
+      const maxStreak = Math.max(0, ...Object.values(sk.win.best));
+      const streakList = maxStreak >= 2 ? Object.keys(sk.win.best).filter(n => sk.win.best[n] === maxStreak) : [];
+      const rng = n => fmtRange(sk.win.range[n]);
+
+      // Galibiyet yüzdesi (en az 3 maç): oyuncu ve ikili
+      const pctOf = arr => {
+        const elig = arr.filter(x => x.o >= 3);
+        const best = elig.length ? Math.max(...elig.map(x => x.w / x.o)) : -1;
+        return { best, list: elig.filter(x => x.w / x.o === best) };
+      };
+      const pP = pctOf(st), pT = pctOf(pairs);
+      const minNote = '<div class="rec-val" style="color:var(--text-muted); font-weight:600">En az 3 maç gerekir</div>';
+
+      // En çok oynayan ikili
+      const maxPlayed = Math.max(0, ...pairs.map(x => x.o));
+      const playedList = maxPlayed >= 2 ? pairs.filter(x => x.o === maxPlayed) : [];
+
+      // En çok yenilen ikili
+      const losses = {};
+      all.forEach(m => {
+        const [lo, wi] = m.winner === 1 ? [m.t2, m.t1] : [m.t1, m.t2];
+        const k = dTeamKey(lo) + '\u0000' + dTeamKey(wi);
+        losses[k] = (losses[k] || 0) + 1;
+      });
+      const maxLoss = Math.max(0, ...Object.values(losses));
+      const lossList = maxLoss >= 2 ? Object.keys(losses).filter(k => losses[k] === maxLoss).map(k => k.split('\u0000')) : [];
+
+      // Tie-break (oyuncu bazlı)
+      const maxTB = Math.max(0, ...st.map(x => x.tw));
+      const tbList = maxTB >= 1 ? st.filter(x => x.tw === maxTB) : [];
+
+      wrap.innerHTML = `
+        <div class="stat-chips" style="margin-bottom:6px">
+          <div class="stat-chip"><b>${all.length}</b><span>Maç</span></div>
+          <div class="stat-chip"><b>${st.length}</b><span>Oyuncu</span></div>
+          <div class="stat-chip"><b>${totSets}</b><span>Set</span></div>
+          <div class="stat-chip"><b>${totGames}</b><span>Oyun</span></div>
+        </div>
+        <div class="rec-row">
+          <div><div class="rec-label">En Uzun Galibiyet Serisi</div>
+            ${streakList.length ? `<div class="rec-val">${lines(streakList, n => `${esc(n)} ${muted('· ' + rng(n))}`)}</div>` : none}</div>
+          <div class="rec-num">${streakList.length ? maxStreak : '-'}</div>
+        </div>
+        <div class="rec-row">
+          <div><div class="rec-label">En Yüksek Galibiyet Oranı (Oyuncu)</div>
+            ${pP.list.length ? `<div class="rec-val">${lines(pP.list, x => `${esc(x.name)} ${muted('· ' + x.w + '/' + x.o + ' maç')}`)}</div>` : minNote}</div>
+          <div class="rec-num">${pP.list.length ? '%' + Math.round(pP.best * 100) : '-'}</div>
+        </div>
+        <div class="rec-row">
+          <div><div class="rec-label">En Yüksek Galibiyet Oranı (İkili)</div>
+            ${pT.list.length ? `<div class="rec-val">${lines(pT.list, x => `${esc(x.name)} ${muted('· ' + x.w + '/' + x.o + ' maç')}`)}</div>` : minNote}</div>
+          <div class="rec-num">${pT.list.length ? '%' + Math.round(pT.best * 100) : '-'}</div>
+        </div>
+        ${extraStreakRows(sk, false)}
+        <div class="rec-row">
+          <div><div class="rec-label">En Çok Oynayan İkili</div>
+            ${playedList.length ? `<div class="rec-val">${lines(playedList, x => `${esc(x.name)} ${muted('· ' + x.w + ' G, ' + x.l + ' M')}`)}</div>` : none}</div>
+          <div class="rec-num">${playedList.length ? maxPlayed : '-'}</div>
+        </div>
+        <div class="rec-row">
+          <div><div class="rec-label">En Çok Yenilen İkili</div>
+            ${lossList.length ? `<div class="rec-val">${lines(lossList, ([l, w]) => `${esc(l)} ${muted('← ' + esc(w))}`)}</div>` : none}</div>
+          <div class="rec-num">${lossList.length ? maxLoss : '-'}</div>
+        </div>
+        <div class="rec-row">
+          <div><div class="rec-label">En Çok Tie-break Kazanan</div>
+            ${tbList.length ? `<div class="rec-val">${lines(tbList, x => `${esc(x.name)} ${muted('· ' + x.tw + '-' + x.tl)}`)}</div>` : none}</div>
+          <div class="rec-num">${tbList.length ? maxTB : '-'}</div>
+        </div>`;
+    }
+
+    // ----- Maç geçmişi -----
+    function setDHistFilter(k, v) { dHistF[k] = v; dHistF.limit = PAGE; renderDoubleHistory(); }
+    function moreDoubles() { dHistF.limit += PAGE; renderDoubleHistory(); }
+
+    function renderDoubleHistory() {
+      const wrap = sEl('d-history'), bar = sEl('d-hist-filters');
+      const all = dSorted().reverse();
+      if (!all.length) {
+        bar.innerHTML = '';
+        wrap.innerHTML = '<p style="color:var(--text-muted); font-size:0.85rem">Henüz kayıtlı çiftli maç yok.</p>';
+        return;
+      }
+      const players = [...new Set(all.flatMap(m => [...m.t1, ...m.t2]))].sort(trSort);
+      const months = [...new Set(all.map(m => String(m.date || '').slice(0, 7)))].filter(Boolean);
+      if (dHistF.player && !players.includes(dHistF.player)) dHistF.player = '';
+      if (dHistF.month && !months.includes(dHistF.month)) dHistF.month = '';
+      const items = all.filter(m => (!dHistF.player || m.t1.includes(dHistF.player) || m.t2.includes(dHistF.player)) &&
+        (!dHistF.month || String(m.date || '').startsWith(dHistF.month)));
+      bar.innerHTML = (all.length > 3 ? filterBarHTML('setDHistFilter', players, months, dHistF) : '') +
+        `<div class="detail-sub" style="margin-bottom:0">${items.length === all.length ? all.length + ' maç' : items.length + ' / ' + all.length + ' maç'}</div>`;
+      if (!items.length) { wrap.innerHTML = '<p style="color:var(--text-muted); font-size:0.85rem; margin-top:10px">Bu filtreyle eşleşen maç yok.</p>'; return; }
+      wrap.innerHTML = groupedHTML(items, dHistF.limit, 'maç', m => `
+        <div class="history-item">
+          <div style="min-width:0">
+            <div style="font-weight:700; font-size:0.92rem; color:#fff">${esc(dTeamLabel(m.t1))} ${m.setsA} - ${m.setsB} ${esc(dTeamLabel(m.t2))}</div>
+            <div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px">${formatDate(m.date)} · ${fmtSets(m, false)} · oyun ${m.gamesA}-${m.gamesB}</div>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="deleteDouble(${m.id})">Sil</button>
+        </div>`, 'moreDoubles');
+    }
+
+    function deleteDouble(id) {
+      if (!confirm('Bu maç kaydını kalıcı olarak silmek istediğinize emin misiniz?')) return;
+      saveDoublesList(getDoubles().filter(x => x.id !== id));
+      renderDoubleAll();
+    }
+    function clearDoubles() {
+      if (!confirm('Tüm kayıtlı çiftli maçları silmek istediğinize emin misiniz?')) return;
+      localStorage.removeItem(D_KEY);
+      renderDoubleAll();
+    }
+
+    function exportDoubles() {
+      const blob = new Blob([JSON.stringify(dSorted().reverse())], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `tenis_ciftliler_yedek_${todayLocal()}.json`;
+      a.click();
+    }
+
+    function importDoubles(input) {
+      const file = input.files && input.files[0];
+      input.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onerror = () => alert('Dosya okunamadı.');
+      reader.onload = () => {
+        let incoming;
+        try { incoming = JSON.parse(reader.result); } catch (e) { alert('Geçersiz yedek dosyası (JSON okunamadı).'); return; }
+        if (!Array.isArray(incoming)) { alert('Bu dosya bir çiftli maç yedeği gibi görünmüyor.'); return; }
+        const valid = incoming.map(dNormalize).filter(Boolean);
+        if (!valid.length) { alert('Dosyada geçerli çiftli maç bulunamadı.'); return; }
+        const list = dSorted();
+        const ids = new Set(list.map(m => m.id));
+        const sigCount = {};
+        list.forEach(m => { const k = dSig(m); sigCount[k] = (sigCount[k] || 0) + 1; });
+        const fresh = [];
+        valid.forEach(m => {
+          if (ids.has(m.id)) return;
+          const k = dSig(m);
+          if (sigCount[k] > 0) { sigCount[k]--; ids.add(m.id); return; } // aynı maç başka kimlikle zaten kayıtlı
+          ids.add(m.id); fresh.push(m);
+        });
+        const skipped = valid.length - fresh.length;
+        if (!fresh.length) { alert('Dosyadaki tüm maçlar zaten kayıtlı, eklenecek yeni maç yok.'); return; }
+        if (!confirm(`${fresh.length} yeni maç eklenecek${skipped ? ` (${skipped} maç zaten kayıtlı, atlanacak)` : ''}. Mevcut kayıtlar korunur. Devam edilsin mi?`)) return;
+        saveDoublesList([...getDoubles(), ...fresh]);
+        renderDoubleAll();
+        alert(`${fresh.length} maç içe aktarıldı.`);
+      };
+      reader.readAsText(file);
+    }
+
+    function renderDoubleAll() {
+      syncDoubleTitles();
+      sEl('d-names').innerHTML = dKnownNames().map(n => `<option value="${esc(n)}"></option>`).join('');
+      renderDoubleDay();
+      renderDoubleStandings();
+      renderDoubleH2H();
+      renderDoubleStats();
+      renderDoubleHistory();
+    }
+
+    function renderDoubles() {
+      if (!dReady) {
+        dReady = true;
+        sEl('d-date').value = todayLocal();
+        const setNames = o => { sEl('d-a1').value = o.a1 || ''; sEl('d-a2').value = o.a2 || ''; sEl('d-b1').value = o.b1 || ''; sEl('d-b2').value = o.b2 || ''; };
+        try {
+          const last = JSON.parse(localStorage.getItem(D_LAST) || 'null');
+          if (last) { setNames(last); if ([1, 3, 5].includes(last.bestOf)) dBestOf = last.bestOf; }
+        } catch (e) {}
+        let restored = false;
+        try {
+          const d = JSON.parse(localStorage.getItem(D_DRAFT) || 'null');
+          if (d && Array.isArray(d.sets) && d.sets.some(x => x && (x.a || x.b))) {
+            if ([1, 3, 5].includes(d.bestOf)) dBestOf = d.bestOf;
+            dSets = Array.from({ length: 5 }, (_, i) => {
+              const x = d.sets[i] || {};
+              const c = v => String(v === undefined || v === null ? '' : v).replace(/[^0-9]/g, '').slice(0, 2);
+              return { a: c(x.a), b: c(x.b), ta: c(x.ta), tb: c(x.tb) };
+            });
+            setNames(d);
+            if (/^\d{4}-\d{2}-\d{2}$/.test(d.date || '')) sEl('d-date').value = d.date;
+            restored = true;
+          }
+        } catch (e) {}
+        dRenderSetRows();
+        dUpdate();
+        if (restored) toast('Yarım kalan çiftli maç geri yüklendi');
+      }
+      renderDoubleAll();
+    }
+
+    function onDoubleDate() { dUpdate(); renderDoubleDay(); }
+
+    // Oyuncu profili: Çiftli görünümü
+    function doublesProfileHTML(name) {
+      const list = dFiltered().filter(m => dSide(m, name));
+      if (!list.length) return `<div class="detail-sub">${dPeriod === 'all' ? 'Bu oyuncunun kayıtlı çiftli maçı yok.' : 'Bu dönemde kayıtlı çiftli maç yok.'}</div>`;
+      let w = 0, l = 0, sw = 0, sl = 0, gw = 0, gl = 0, tw = 0, tl = 0, cur = 0, best = 0;
+      const mates = {}, opps = {}, rows = [];
+      const add = (map, key, label, o) => {
+        const x = map[key] = map[key] || { name: label, o: 0, w: 0, l: 0, sw: 0, sl: 0, gw: 0, gl: 0 };
+        x.o++; o.win ? x.w++ : x.l++; x.sw += o.sa; x.sl += o.sb; x.gw += o.ga; x.gl += o.gb;
+      };
+      list.forEach(m => {
+        const o = dOrientP(m, name);
+        o.win ? w++ : l++;
+        sw += o.sa; sl += o.sb; gw += o.ga; gl += o.gb;
+        if (o.win) { cur++; if (cur > best) best = cur; } else cur = 0;
+        m.sets.forEach(s => { if (isTBSet(s)) { (o.flip ? s.b > s.a : s.a > s.b) ? tw++ : tl++; } });
+        add(mates, o.mate, o.mate, o);
+        add(opps, dTeamKey(o.opps), dTeamKey(o.opps), o);
+        rows.push(o);
+      });
+      const n = list.length;
+      const tbl = (map, head) => `<div class="table-scroll"><table>
+          <thead><tr><th>${head}</th><th>O</th><th>G</th><th>M</th><th>Set</th><th>Oyun</th></tr></thead>
+          <tbody>${Object.values(map).sort((a, b) => b.o - a.o || b.w - a.w || trSort(a.name, b.name)).map(x => `
+            <tr><td style="font-weight:700; color:#fff">${esc(x.name)}</td><td>${x.o}</td><td style="color:#4ade80; font-weight:800">${x.w}</td><td style="color:#f87171; font-weight:800">${x.l}</td><td>${x.sw}-${x.sl}</td><td>${x.gw}-${x.gl}</td></tr>`).join('')}</tbody>
+        </table></div>`;
+      const recent = rows.slice(-10).reverse().map(o => `
+        <tr><td style="font-weight:700; color:#fff">${formatDate(o.date)}</td><td>${esc(o.mate)}<br><span style="color:var(--text-muted); font-size:0.74rem">vs ${esc(dTeamLabel(o.opps))}</span></td><td>${fmtSets(o.m, o.flip)}</td><td class="${o.win ? 'm-win' : 'm-loss'}">${o.win ? 'G' : 'M'} ${o.sa}-${o.sb}</td></tr>`).join('');
+      const dots = rows.slice(-5).map(o => `<span class="form-dot ${o.win ? 'w' : 'l'}">${o.win ? 'G' : 'M'}</span>`).join('');
+      return `
+        <div class="detail-sub">${n} maç${dPeriod !== 'all' ? ' · ' + PERIOD_LABEL[dPeriod] : ''}</div>
+        <div class="stat-chips">
+          <div class="stat-chip"><b>${n}</b><span>Maç</span></div>
+          <div class="stat-chip"><b>${w}-${l}</b><span>G-M</span></div>
+          <div class="stat-chip"><b style="color:var(--primary)">%${Math.round(w / n * 100)}</b><span>Oran</span></div>
+          <div class="stat-chip"><b>${best}</b><span>En uzun seri</span></div>
+        </div>
+        <div class="stat-chips" style="grid-template-columns:repeat(3,1fr); margin-top:8px">
+          <div class="stat-chip"><b>${sw}-${sl}</b><span>Set</span></div>
+          <div class="stat-chip"><b>${gw}-${gl}</b><span>Oyun</span></div>
+          <div class="stat-chip"><b>${tw}-${tl}</b><span>Tie-break</span></div>
+        </div>
+
+        <div class="detail-section">Son ${Math.min(5, n)} Maç</div>
+        <div class="form-dots" style="margin-top:6px">${dots}</div>
+
+        <div class="detail-section">Partnerlere Göre</div>
+        ${tbl(mates, 'Partner')}
+
+        <div class="detail-section">Rakip İkililere Göre</div>
+        ${tbl(opps, 'Rakipler')}
+
+        <div class="detail-section">Son Maçlar${n > 10 ? ' (son 10)' : ''}</div>
+        <div class="table-scroll"><table>
+          <thead><tr><th>Tarih</th><th>Partner</th><th>Skor</th><th>Sonuç</th></tr></thead>
+          <tbody>${recent}</tbody>
+        </table></div>
+      `;
+    }
 
 
     // ---------- Sekmeler arası parmakla kaydırma ----------
