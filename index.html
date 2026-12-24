@@ -426,7 +426,7 @@
       </div>
 
       <div class="card">
-        <div class="card-title"><span id="d-standings-title">Çiftli Puan Durumu</span></div>
+        <div class="card-title"><span id="d-standings-title">Bireysel Puan Durumu</span></div>
         <div class="chips" id="d-sort-chips">
           <span class="chips-label">Sırala:</span>
           <button class="chip" data-dsort="wins" onclick="setDoubleSort('wins')">Galibiyet</button>
@@ -2389,7 +2389,7 @@
     const dEmptyHTML = () => `<p style="color:var(--text-muted); font-size:0.85rem">${dPeriod === 'all' ? 'Henüz kayıtlı çiftli maç yok.' : 'Bu dönemde kayıtlı çiftli maç yok.'}</p>`;
     function syncDoubleTitles() {
       const suffix = dPeriod === 'all' ? '' : ' · ' + PERIOD_LABEL[dPeriod];
-      sEl('d-standings-title').innerText = 'Çiftli Puan Durumu' + suffix;
+      sEl('d-standings-title').innerText = 'Bireysel Puan Durumu' + suffix;
       sEl('d-pairs-title').innerText = 'İkili Puan Durumu' + suffix;
       sEl('d-stats-title').innerText = 'Genel İstatistikler' + suffix;
       document.querySelectorAll('#d-period-chips .chip').forEach(c => c.classList.toggle('active', c.dataset.dperiod === dPeriod));
